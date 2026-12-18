@@ -1,60 +1,36 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e1116"><meta name="description" content="Jukk Drama - شاهد أحدث المسلسلات الكورية المترجمة والحلقات بجودة عالية">
-<title>Jukk Drama | جوك دراما</title>
-<link rel="preconnect" href="https://topcineema.co">
-<link rel="stylesheet" href="https://topcineema.co/font-awesome/css/all.css">
-<link rel="stylesheet" href="style.css?v=tc-faithful-1">
-</head>
-<body>
-<header class="Header">
- <div class="Header--Top"><div class="container Header--Inner">
-  <a class="Logo" href="index.html"><span class="Logo--Mark"><i class="fa fa-play"></i></span><span class="Logo--Text">JUKK <b>DRAMA</b></span></a>
-  <form class="Search" id="searchForm"><input id="searchInput" type="search" placeholder="ابحث عن مسلسل أو ممثل ..." autocomplete="off"><button type="submit" aria-label="بحث"><i class="fa fa-search"></i></button></form>
-  <button class="MobileSearch" id="mobileSearch" aria-label="بحث"><i class="fa fa-search"></i></button>
- </div></div>
- <div class="Header--Nav"><div class="container Nav--Inner">
-  <button class="MenuToggle" id="menuToggle" aria-label="القائمة"><i class="fa fa-bars"></i></button>
-  <nav class="MainNav" id="mainNav">
-   <a class="active" href="index.html"><i class="fa fa-home"></i> الرئيسية</a>
-   <a href="#latest"><i class="fa fa-film"></i> أحدث المسلسلات</a>
-   <a href="#episodes"><i class="fa fa-play-circle"></i> أحدث الحلقات</a>
-   <a href="#genres"><i class="fa fa-th-large"></i> التصنيفات</a>
-   <a href="#anime"><i class="fa fa-gamepad"></i> الأنمي</a>
-  </nav>
-  <a class="AdminLink" href="admin.html"><i class="fa fa-user-lock"></i> الإدارة</a>
- </div></div>
-</header>
-<main class="container Home">
- <section class="Hero" id="hero" aria-label="مسلسلات مختارة">
-  <button class="Hero--Arrow Hero--Prev" id="heroPrev" aria-label="السابق"><i class="fa fa-chevron-right"></i></button>
-  <div class="Hero--Slides" id="heroSlides"><div class="Hero--Loading">جاري تحميل المسلسلات...</div></div>
-  <button class="Hero--Arrow Hero--Next" id="heroNext" aria-label="التالي"><i class="fa fa-chevron-left"></i></button>
-  <div class="Hero--Dots" id="heroDots"></div>
- </section>
- <div class="Breadcrumb"><a href="index.html">الرئيسية</a><i class="fa fa-angle-left"></i><span>المسلسلات الكورية المترجمة</span></div>
- <section class="CategoryStrip" id="genres"><div class="CategoryStrip--Title">تصفح حسب التصنيف</div><div class="CategoryChips" id="categoryChips"><button class="selected" data-genre="all">الكل</button></div></section>
- <section class="HomeSection" id="latest">
-  <div class="Section--Head"><h2><i class="fa fa-clock-o"></i> أحدث المسلسلات</h2><a href="#latest">مشاهدة المزيد <i class="fa fa-angle-left"></i></a></div>
-  <div class="CardsRail" id="latestShows"><div class="Loading">يتم تحميل المسلسلات...</div></div>
- </section>
- <section class="HomeSection" id="episodes">
-  <div class="Section--Head"><h2><i class="fa fa-play-circle"></i> أحدث الحلقات</h2><a href="#episodes">مشاهدة المزيد <i class="fa fa-angle-left"></i></a></div>
-  <div class="CardsRail EpisodeRail" id="latestEpisodes"><div class="Loading">يتم تحميل الحلقات...</div></div>
- </section>
- <section class="HomeSection" id="anime">
-  <div class="Section--Head"><h2><i class="fa fa-gamepad"></i> الأنمي</h2><a href="#anime">مشاهدة المزيد <i class="fa fa-angle-left"></i></a></div>
-  <div class="CardsRail" id="animeShows"><div class="Loading">يتم تحميل القائمة...</div></div>
- </section>
- <div id="genreSections"></div>
- <section class="HomeSection" id="allShows">
-  <div class="Section--Head"><h2><i class="fa fa-th-list"></i> مكتبة المسلسلات</h2><span id="showCount" class="Section--Count"></span></div>
-  <div class="CardsGrid" id="showsGrid"><div class="Loading">يتم تحميل المكتبة...</div></div>
- </section>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e1116"><meta name="description" content="Jukk Drama - مكتبة المسلسلات الكورية المترجمة"><title>Jukk Drama | جوك دراما</title>
+<link rel="preconnect" href="https://topcineema.co"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://topcineema.co/font-awesome/css/all.css"><link rel="stylesheet" href="style.css?v=topcinema-layout-2"></head><body>
+<header class="Main--Header"><div class="Content--Wrapper">
+ <div class="mobile--bars" id="mobileBars"><i class="fa fa-bars"></i></div><div class="mobile--search" id="mobileSearch"><i class="fa fa-search"></i></div>
+ <a class="Logo--Area" href="index.html"><h1>JUKK<span>DRAMA</span><em>جوك دراما</em></h1></a>
+ <nav class="Menu--Contents" id="mainMenu"><ul id="main-menu">
+  <li class="Added--Recently"><a href="#latest"><i class="fa fa-clock-o"></i> المضاف حديثاً</a></li>
+  <li class="menu-item"><a href="#latestShows">المسلسلات الكورية</a><ul class="sub-menu"><li><a href="#episodes">أحدث الحلقات</a></li><li><a href="#latestShows">قائمة المسلسلات</a></li><li><a href="#completed">المسلسلات المكتملة</a></li></ul></li>
+  <li class="menu-item"><a href="#genres">التصنيفات</a><ul class="sub-menu" id="genreMenu"><li><a href="#genres">كل التصنيفات</a></li></ul></li>
+  <li class="menu-item"><a href="#anime">الأنمي</a></li>
+  <li class="menu-item"><a href="admin.html">لوحة الإدارة</a></li>
+ </ul></nav>
+ <div class="Header--Search" id="searchOpen"><i class="fa fa-search"></i></div>
+ <div class="Header--Social"><a href="#latest" title="أحدث المسلسلات"><i class="fa fa-film"></i></a><a href="#episodes" title="أحدث الحلقات"><i class="fa fa-play-circle"></i></a></div>
+</div></header>
+<div class="popSearch" id="popSearch"><div class="Content--Wrapper"><div class="SearchPopForm"><form class="Header--Search-Form" id="searchForm"><i class="fa fa-search"></i><input id="searchInput" autocomplete="off" type="text" placeholder="إبحث في جوك دراما ..." required><select id="searchType"><option value="all">الكل</option><option value="series">مسلسلات</option><option value="episodes">حلقات</option></select></form><button type="button" id="searchClose"><i class="fa fa-times"></i> إغلاق</button></div><div class="SearchResults" id="searchResults"></div></div></div>
+<div class="News--Bar"><div class="Content--Wrapper"><div class="News--Content"><span>آخر الأخبار</span><div class="newsContent"><div id="lastnews"><div class="vticker" id="newsTicker">مرحباً بك في Jukk Drama — مكتبتك للمسلسلات الكورية المترجمة.</div></div></div></div><div class="Left--Anchors"><a href="#latestShows" class="Explore"><i class="fa fa-compass"></i> تصفح واكتشف</a><a href="#episodes" class="PremiumUser"><i class="fa fa-play"></i> أحدث الحلقات</a></div></div></div>
+<div class="Slider--Outer" id="sliderOuter"><div class="Content--Wrapper"><div class="Slider--Inner"><div class="Arrow--Right" id="sliderNext"><i class="fa fa-angle-right"></i></div><div class="Arrow--Left" id="sliderPrev"><i class="fa fa-angle-left"></i></div><div class="Slides--Main" id="sliderItems"><div class="Loading">يتم تحميل الأعمال المميزة...</div></div></div></div></div>
+<main class="Content--Wrapper HomeContent">
+<section class="Two--Items" id="episodes"><div class="Content--Wrapper">
+ <div class="Wide--Contents"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>آخر الحلقات المضافة</h3></div><a href="#episodes">مشاهدة المزيد</a></div><div class="Box--Contents"><ul class="Posts--List" id="latestEpisodes"><li class="Loading">يتم تحميل الحلقات...</li></ul></div></div>
+ <aside class="Aside--Contents" id="anime"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>الأنمي المضاف حديثاً</h3></div><a href="#anime">قائمة الأنمي</a></div><div class="Aside--Posts" id="animeShows"><div class="Loading">يتم تحميل القائمة...</div></div></aside>
+</div></section>
+<section class="Two--Items" id="latest"><div class="Content--Wrapper">
+ <div class="Wide--Contents Reverse OneBox"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>المسلسلات الكورية المضافة حديثاً</h3></div><a href="#latestShows">مشاهدة المزيد</a></div><div class="Box--Contents"><ul class="Posts--List SixInRow" id="latestShows"><li class="Loading">يتم تحميل المسلسلات...</li></ul></div></div>
+</div></section>
+<section class="Two--Items Movies" id="completed"><div class="Content--Wrapper">
+ <div class="Wide--Contents"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>مسلسلات مكتملة</h3></div><a href="#completed">مشاهدة المزيد</a></div><div class="Box--Contents"><ul class="Posts--List SixInRow" id="completedShows"><li class="Loading">يتم تحميل القائمة...</li></ul></div></div>
+ <aside class="Aside--Contents"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>تصنيفات المسلسلات</h3></div></div><div class="Aside--Posts" id="genreList"><div class="Loading">يتم تحميل التصنيفات...</div></div></aside>
+</div></section>
+<section class="Two--Items" id="genres"><div class="Content--Wrapper"><div class="Wide--Contents Reverse OneBox"><div class="Title--Box"><div class="Right"><img src="https://topcineema.co/wp-content/themes/movies2023/top.png" alt=""><h3>تصفح جميع المسلسلات</h3></div><a href="#latest">عودة للأعلى</a></div><div class="Box--Contents"><ul class="Posts--List SixInRow" id="allShows"><li class="Loading">يتم تحميل المكتبة...</li></ul></div></div></div></section>
+<div id="genreSections"></div>
 </main>
-<footer class="Footer"><div class="container"><a class="Logo Footer--Logo" href="index.html"><span class="Logo--Mark"><i class="fa fa-play"></i></span><span class="Logo--Text">JUKK <b>DRAMA</b></span></a><p>جوك دراما - وجهتك لمتابعة المسلسلات الكورية المترجمة.</p><span>جميع الحقوق محفوظة © Jukk Drama</span></div></footer>
-<nav class="MobileNav"><a class="active" href="index.html"><i class="fa fa-home"></i><span>الرئيسية</span></a><a href="#latest"><i class="fa fa-film"></i><span>المسلسلات</span></a><a href="#episodes"><i class="fa fa-play-circle"></i><span>الحلقات</span></a><a href="#genres"><i class="fa fa-th-large"></i><span>التصنيفات</span></a></nav>
-<script src="app.js?v=tc-faithful-1"></script>
-</body></html>
+<footer class="Footer--Site"><div class="Content--Wrapper"><a class="Logo--Area" href="index.html"><h1>JUKK<span>DRAMA</span><em>جوك دراما</em></h1></a><p>جوك دراما — مكتبة المسلسلات الكورية المترجمة.</p><span>جميع الحقوق محفوظة © Jukk Drama</span></div></footer>
+<script src="app.js?v=topcinema-layout-2"></script></body></html>
