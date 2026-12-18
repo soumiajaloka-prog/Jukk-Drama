@@ -67,7 +67,8 @@ function embeds(d,page){
  return out;
 }
 function merge(a,b){for(let k of ['vidtub','dood'])a[k]=unique([...a[k],...b[k]])}
-function episodeNo(s){let m=String(s).match(/(?:الحلقة|episode|ep\.?|e)\s*[-:#]?\s*(\d{1,4})|S\d{1,2}E(\d{1,3})/i);return m?Number(m[1]||m[2]):null}
+function episodeNo(s){let m=String(s).match(/(?:الحلقة|episode|ep\.?|e)\s*[-:#]?\s*(\d{1,4})|S\d{1,2}E(\d{1,2})/i);return m?Number(m[1]||m[2]):null}
+function seasonNo(s){let m=String(s).match(/(?:الموسم|season|S)\s*[-:#]?\s*(\d{1,2})/i);return m?Number(m[1]):1}
 async function run(){
  const pages=[location.href],seen=new Set(),works=new Map(),results=[];
  while(pages.length&&seen.size<200&&!stopped){
@@ -85,11 +86,12 @@ async function run(){
   d.querySelectorAll('a[href]').forEach(a=>{let u=abs(a.getAttribute('href'),url),t=text(a);if(u&&internal(u)&&u!==url&&(/الحلقة|episode|ep\.?|S\d{1,2}E\d{1,3}/i.test(t+' '+u)))eps.set(u,t||'Episode')});
   for(let w of watchLinks(d,url)){let wd=parse(await get(w));merge(series.page_embeds,embeds(wd,w));await sleep(70)}
   for(let [epUrl,epTitle] of eps){
-   if(stopped)break;let ed=parse(await get(epUrl)),ei=metadata(ed,epUrl,'episode'),ep={title:ei.title||epTitle,episode_number:episodeNo(epTitle+' '+epUrl),release_date:ei.release_date||'',page_url:epUrl,watch_urls:[],embeds:{vidtub:[],dood:[]}};
+   if(stopped)break;let ed=parse(await get(epUrl)),ei=metadata(ed,epUrl,'episode'),ep={title:ei.title||epTitle,season_number:seasonNo(epTitle+' '+epUrl),episode_number:episodeNo(epTitle+' '+epUrl),release_date:ei.release_date||'',page_url:epUrl,watch_urls:[],embeds:{vidtub:[],dood:[]}};
    merge(ep.embeds,embeds(ed,epUrl));let ws=watchLinks(ed,epUrl);ep.watch_urls=ws;
    for(let w of ws){if(stopped)break;let wd=parse(await get(w));merge(ep.embeds,embeds(wd,w));await sleep(70)}
    if(ep.watch_urls.length||ep.embeds.vidtub.length||ep.embeds.dood.length)series.episodes.push(ep);
   }
+  const seasonMap=new Map();for(const ep of series.episodes){const n=ep.season_number||1;if(!seasonMap.has(n))seasonMap.set(n,[]);seasonMap.get(n).push(ep)}series.seasons=[...seasonMap.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes}));
   if(series.episodes.length||series.page_embeds.vidtub.length||series.page_embeds.dood.length||series.story||series.poster)results.push(series);
   await sleep(100);
  }
