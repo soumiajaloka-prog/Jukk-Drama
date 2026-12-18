@@ -4,7 +4,7 @@ const ROOT=location.origin,CAT='/nation/كوريا-الجنوبية/';
 if(!decodeURIComponent(location.pathname).startsWith(CAT)){alert('افتح تصنيف كوريا الجنوبية أولاً ثم شغّل الأداة.');return}
 if(document.getElementById('dood-recovery-panel')){alert('الأداة تعمل بالفعل.');return}
 const sleep=n=>new Promise(r=>setTimeout(r,n)),abs=(u,b)=>{try{return new URL(u,b).href}catch{return''}},internal=u=>{try{return new URL(u).origin===ROOT}catch{return false}};
-const isDood=u=>{try{return /(?:^|\.)d0o0d\.com$|(?:^|\.)dood(?:stream)?(?:\.[a-z0-9-]+)+$|(?:^|\.)d000d(?:\.[a-z0-9-]+)+$/i.test(new URL(u).hostname)}catch{return false}};
+const isDood=u=>{try{const h=new URL(u).hostname.toLowerCase().replace(/^www\./,'');return h==='d0o0d.com'}catch{return false}};
 const panel=document.createElement('div');panel.id='dood-recovery-panel';panel.style='position:fixed;z-index:2147483647;top:10px;left:3%;width:94%;max-height:78vh;overflow:auto;background:#111827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 5px 30px #0009';
 panel.innerHTML='<b style="color:#16d9c0">DOOD ONLY — KOREAN SERIES RECOVERY</b><p id="dr-status">بدء الفحص...</p><button id="dr-stop" style="padding:8px 14px">إيقاف وحفظ النتائج</button>';document.body.appendChild(panel);
 const status=panel.querySelector('#dr-status');let stopped=false;panel.querySelector('#dr-stop').onclick=()=>{stopped=true;status.textContent='جارٍ إيقاف الفحص وحفظ ما جُمع...'};
@@ -14,7 +14,7 @@ const doodLinks=(d,page,raw='')=>{
  d.querySelectorAll('iframe,embed,video,source,a[href]').forEach(e=>['src','data-src','data-lazy-src','data-url','data-embed','href','data-link','data-iframe'].forEach(k=>save(e.getAttribute(k))));
  d.querySelectorAll('[data-server],[data-video],[data-embed-url]').forEach(e=>['data-server','data-video','data-embed-url'].forEach(k=>save(e.getAttribute(k))));
  const source=(raw||d.documentElement?.innerHTML||'').replace(/\\u0026/g,'&').replace(/\\\//g,'/');
- const re=/(?:https?:)?(?:\/\/)?[a-z0-9.-]*(?:d[0o]o[0o]d|doodstream|dood)\.[a-z]{2,}(?:\/[^\s"'<>\\]*)?/ig;
+ const re=/(?:https?:)?(?:\/\/)?(?:www\.)?d0o0d\.com(?:\/[^\s"'<>\\]*)?/ig;
  for(const m of source.matchAll(re))save(m[0]);
  return [...out];
 };
