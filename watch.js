@@ -7,15 +7,15 @@ function episodeUrl(e){
  const fields=[e.embed_url,e.embed_code,e.iframe_code,e.player_url,e.video_url,e.url,e.link];
  let raw=fields.find(v=>typeof v==='string'&&v.trim())||'';
  raw=String(raw).trim();
- // Accept a URL or the complete official iframe snippet; use only its src.
  const src=raw.match(/<iframe\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/i);
  if(src)raw=src[1].trim();
  raw=raw.replace(/&amp;/gi,'&');
  if(!(raw.startsWith('https://')||raw.startsWith('http://')))return '';
  try{
    const url=new URL(raw);
-   if(url.hostname.toLowerCase()==='down.vidtube.one')url.hostname='vidtube.one';
-   if(url.hostname.toLowerCase()==='www.down.vidtube.one')url.hostname='vidtube.one';
+   if(['down.vidtube.one','www.down.vidtube.one'].includes(url.hostname.toLowerCase()))url.hostname='vidtube.one';
+   // Vidtube's public watch page is the path without the "embed-" prefix.
+   if(url.hostname.toLowerCase()==='vidtube.one')url.pathname=url.pathname.replace(/\/embed-([^/]+)$/i,'/$1');
    return url.href;
  }catch{return ''}
 }
