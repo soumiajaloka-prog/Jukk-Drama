@@ -12,7 +12,7 @@ const get=async u=>{try{const r=await fetch(u,{credentials:'same-origin'});retur
 const luluLinks=(d,page,raw='')=>{
  const out=new Set();
  const normalize=v=>String(v||'').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#0?39;/gi,"'").replace(/&#x2f;/gi,'/').replace(/\\u0026/gi,'&').replace(/\\u003d/gi,'=').replace(/\\u002f/gi,'/').replace(/\\\//g,'/').replace(/\\x3a/gi,':').replace(/\\x2f/gi,'/').replace(/%3A/gi,':').replace(/%2F/gi,'/').trim();
- const save=v=>{if(!v)return;const s=normalize(v);const candidates=[s];try{candidates.push(decodeURIComponent(s))}catch{}for(const candidate of candidates){const re=/(?:https?:)?(?:\\/\\/)?(?:[a-z0-9-]+\\.)*lulustream\\.com(?:\\/[^\\s"'<>\\\\]*)?/ig;for(const m of candidate.matchAll(re)){let u=abs(m[0].replace(/\\\\/g,'/'),page);if(isLulu(u))out.add(u)}let u=abs(candidate,page);if(isLulu(u))out.add(u)}};
+ const save=v=>{if(!v)return;const s=normalize(v);const candidates=[s];try{candidates.push(decodeURIComponent(s))}catch{}for(const candidate of candidates){const re=/(?:https?:)?[^\\s"'<>]*lulustream[.]com[^\\s"'<>]*/ig;for(const m of candidate.matchAll(re)){let u=abs(m[0].replace(/\\\\/g,'/'),page);if(isLulu(u))out.add(u)}let u=abs(candidate,page);if(isLulu(u))out.add(u)}};
  d.querySelectorAll('iframe,embed,video,source,a[href],[src],[data-src],[data-lazy-src],[data-url],[data-embed],[data-embed-url],[data-iframe],[data-link],[data-server],[data-video]').forEach(e=>['src','href','data-src','data-lazy-src','data-url','data-embed','data-embed-url','data-iframe','data-link','data-server','data-video','srcdoc'].forEach(k=>save(e.getAttribute(k))));
  save(raw||d.documentElement?.innerHTML||'');
  d.querySelectorAll('script').forEach(s=>save(s.textContent));
