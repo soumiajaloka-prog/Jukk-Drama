@@ -7,11 +7,11 @@ function episodeUrl(e){
  const fields=[e.embed_url,e.embed_code,e.iframe_code,e.player_url,e.video_url,e.url,e.link];
  let raw=fields.find(v=>typeof v==='string'&&v.trim())||'';
  raw=String(raw).trim();
- // Accept either a plain URL or the complete official iframe snippet; extract only its src.
- const src=raw.match(/<iframe\\b[^>]*?\\bsrc\\s*=\\s*["']([^"']+)["']/i);
+ // Accept a URL or the complete official iframe snippet; use only its src.
+ const src=raw.match(/<iframe\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/i);
  if(src)raw=src[1].trim();
- raw=raw.replace(/&amp;/gi,'&').replace(/\\\\u0026/gi,'&');
- if(!/^https?:\\/\\//i.test(raw))return '';
+ raw=raw.replace(/&amp;/gi,'&');
+ if(!(raw.startsWith('https://')||raw.startsWith('http://')))return '';
  try{
    const url=new URL(raw);
    if(url.hostname.toLowerCase()==='down.vidtube.one')url.hostname='vidtube.one';
