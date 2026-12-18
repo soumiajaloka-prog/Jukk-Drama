@@ -1,33 +1,51 @@
 (()=>{
 'use strict';
 const ROOT=location.origin,CAT='/nation/كوريا-الجنوبية/';
-if(!decodeURIComponent(location.pathname).startsWith(CAT)){alert('افتح تصنيف كوريا الجنوبية أولاً.');return}
-if(document.getElementById('dood-only-panel'))return;
-const wait=n=>new Promise(r=>setTimeout(r,n)),abs=(u,b)=>{try{return new URL(u,b).href}catch{return''}},same=u=>{try{return new URL(u).origin===ROOT}catch{return false}};
-const isDood=u=>{try{return /dood|d000d/i.test(new URL(u).hostname)}catch{return false}};
-const panel=document.createElement('div');panel.id='dood-only-panel';panel.style='position:fixed;z-index:2147483647;top:10px;left:3%;width:94%;background:#111827;color:white;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;max-height:75vh;overflow:auto';panel.innerHTML='<b>DOOD KOREAN RECOVERY</b><p id="ds">بدء الفحص...</p><button id="dx">إيقاف وحفظ</button>';document.body.appendChild(panel);
-const st=panel.querySelector('#ds');let stop=false;panel.querySelector('#dx').onclick=()=>stop=true;
-const get=async u=>{try{let r=await fetch(u,{credentials:'same-origin'});return r.ok?await r.text():''}catch{return''}},parse=s=>new DOMParser().parseFromString(s,'text/html'),txt=e=>(e?.textContent||'').replace(/\s+/g,' ').trim();
-const pages=[location.href],seen=new Set(),works=new Map(),results=[];
-function addDood(doc,page,out){const add=v=>{let u=abs(v,page);if(u&&isDood(u)&&!out.includes(u))out.push(u)};doc.querySelectorAll('iframe,embed,video,source').forEach(e=>['src','data-src','data-lazy-src','data-url','data-embed'].forEach(k=>add(e.getAttribute(k))));doc.querySelectorAll('a[href]').forEach(a=>add(a.getAttribute('href')))}
-function pageLinks(d,u){d.querySelectorAll('a[href]').forEach(a=>{let h=abs(a.getAttribute('href'),u);if(!h||!same(h))return;let p=new URL(h),path=decodeURIComponent(p.pathname);if(path.startsWith(CAT)&&(/\/page\/\d+\/?$/.test(path)||p.searchParams.has('paged')||p.searchParams.has('page')||a.rel==='next'||a.closest('.pagination,.page-numbers,.nav-links'))&&!seen.has(h)&&!pages.includes(h))pages.push(h);else if(!path.startsWith(CAT)&&!/\/watch\/?/i.test(path)&&/مسلسل|الحلقة|الموسم|series|episode|season/i.test(txt(a)+' '+path))works.set(h,txt(a)||path.split('/').filter(Boolean).pop())})}
-function watches(d,u){let a=[];d.querySelectorAll('a[href]').forEach(x=>{let h=abs(x.getAttribute('href'),u);if(h&&same(h)&&/watch|مشاهدة|سيرفر|السيرفر/i.test(h+' '+txt(x)))a.push(h)});return [...new Set(a)]}
-function title(d,f){return txt(d.querySelector('h1'))||d.title||f||'مسلسل بدون اسم'}
+if(!decodeURIComponent(location.pathname).startsWith(CAT)){alert('افتح تصنيف كوريا الجنوبية أولاً ثم شغّل الأداة.');return}
+if(document.getElementById('dood-recovery-panel')){alert('الأداة تعمل بالفعل.');return}
+const sleep=n=>new Promise(r=>setTimeout(r,n)),abs=(u,b)=>{try{return new URL(u,b).href}catch{return''}},internal=u=>{try{return new URL(u).origin===ROOT}catch{return false}};
+const isDood=u=>{try{return /(?:^|\.)d0o0d\.com$|(?:^|\.)dood(?:stream)?(?:\.[a-z0-9-]+)+$|(?:^|\.)d000d(?:\.[a-z0-9-]+)+$/i.test(new URL(u).hostname)}catch{return false}};
+const panel=document.createElement('div');panel.id='dood-recovery-panel';panel.style='position:fixed;z-index:2147483647;top:10px;left:3%;width:94%;max-height:78vh;overflow:auto;background:#111827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 5px 30px #0009';
+panel.innerHTML='<b style="color:#16d9c0">DOOD ONLY — KOREAN SERIES RECOVERY</b><p id="dr-status">بدء الفحص...</p><button id="dr-stop" style="padding:8px 14px">إيقاف وحفظ النتائج</button>';document.body.appendChild(panel);
+const status=panel.querySelector('#dr-status');let stopped=false;panel.querySelector('#dr-stop').onclick=()=>{stopped=true;status.textContent='جارٍ إيقاف الفحص وحفظ ما جُمع...'};
+const get=async u=>{try{const r=await fetch(u,{credentials:'same-origin'});return r.ok?await r.text():''}catch{return''}},parse=s=>new DOMParser().parseFromString(s,'text/html'),txt=e=>(e?.textContent||'').replace(/\s+/g,' ').trim(),unique=a=>[...new Set(a.filter(Boolean))];
+const doodLinks=(d,page,raw='')=>{
+ const out=new Set(),save=v=>{if(!v)return;v=String(v).replace(/\\u0026/g,'&').replace(/\\\//g,'/').replace(/&amp;/g,'&').replace(/&quot;/g,'"').trim();let u=abs(v,page);if(isDood(u))out.add(u)};
+ d.querySelectorAll('iframe,embed,video,source,a[href]').forEach(e=>['src','data-src','data-lazy-src','data-url','data-embed','href','data-link','data-iframe'].forEach(k=>save(e.getAttribute(k))));
+ d.querySelectorAll('[data-server],[data-video],[data-embed-url]').forEach(e=>['data-server','data-video','data-embed-url'].forEach(k=>save(e.getAttribute(k))));
+ const source=(raw||d.documentElement?.innerHTML||'').replace(/\\u0026/g,'&').replace(/\\\//g,'/');
+ const re=/(?:https?:)?(?:\\\/\\\/|\/\/)?(?:[a-z0-9-]+\\.)*(?:d0o0d\\.com|dood(?:stream)?\\.[a-z0-9.-]+|d000d\\.[a-z0-9.-]+)\/[^\s"'<>\\]+/ig;
+ for(const m of source.matchAll(re))save(m[0]);
+ return [...out];
+};
+const metadata=(d,url)=>({title:txt(d.querySelector('h1'))||d.title||'',url,story:d.querySelector('meta[property="og:description"]')?.content||d.querySelector('meta[name="description"]')?.content||txt(d.querySelector('.story,.description,.summary,.plot')),poster:d.querySelector('meta[property="og:image"]')?.content||d.querySelector('.poster img,.film-poster img,.movie-poster img,article img')?.src||''});
+function categoryLinks(d,page){let out=[];d.querySelectorAll('a[href]').forEach(a=>{let u=abs(a.getAttribute('href'),page);if(!u||!internal(u))return;let p=new URL(u),path=decodeURIComponent(p.pathname);if(path.startsWith(CAT)&&(/\/page\/\d+\/?$/.test(path)||p.searchParams.has('paged')||p.searchParams.has('page')||a.rel==='next'||a.closest('.pagination,.page-numbers,.nav-links')))out.push(u)});return unique(out)}
+function workLinks(d,page){let out=new Map(),add=a=>{let u=abs(a.getAttribute('href'),page),t=txt(a)||a.querySelector('img')?.alt||a.title||'';if(!u||!internal(u)||u===page)return;let p=new URL(u),path=decodeURIComponent(p.pathname);if(path.startsWith(CAT)||/\/(watch|page)\/?/i.test(path)||/\/(tag|category|author|genre)\//i.test(path))return;if(/مسلسل|الحلقة|الموسم|series|episode|season/i.test(t+' '+path)||a.closest('article,.post,.movie,.film,.item,.card,.episodes-list,.episodes,.season'))out.set(u,t||path.split('/').filter(Boolean).pop()||u)};
+d.querySelectorAll('article a[href],.post a[href],.movie a[href],.film a[href],.item a[href],.card a[href],.episodes a[href],.episodes-list a[href],.season a[href],a[href]').forEach(add);return out}
+function watchLinks(d,page){let out=[];d.querySelectorAll('a[href]').forEach(a=>{let u=abs(a.getAttribute('href'),page);if(u&&internal(u)&&/watch|مشاهدة|سيرفر|السيرفر/i.test(u+' '+txt(a)))out.push(u)});return unique(out)}
+function episodeLinks(d,page){let out=new Map();d.querySelectorAll('a[href]').forEach(a=>{let u=abs(a.getAttribute('href'),page),t=txt(a)||a.title||'';if(u&&internal(u)&&u!==page&&(/الحلقة|episode|ep\.?|S\d{1,2}E\d{1,3}/i.test(t+' '+u)))out.set(u,t||'حلقة')});return out}
+function episodeNo(s){let m=String(s).match(/(?:الحلقة|episode|ep\.?|e)\s*[-:#]?\s*(\d{1,4})|S\d{1,2}E(\d{1,3})/i);return m?Number(m[1]||m[2]):null}
+function seasonNo(s){let m=String(s).match(/(?:الموسم|season|S)\s*[-:#]?\s*(\d{1,2})/i);return m?Number(m[1]):1}
 async function run(){
-while(pages.length&&seen.size<200&&!stop){let u=pages.shift();if(seen.has(u))continue;seen.add(u);st.textContent='صفحات التصنيف: '+seen.size+' | المسلسلات: '+works.size;let d=parse(await get(u));pageLinks(d,u);await wait(80)}
-let list=[...works.entries()];
-for(let i=0;i<list.length&&!stop;i++){
-let [url,name]=list[i];st.textContent='فحص المسلسلات: '+(i+1)+'/'+list.length+' | نتائج Dood: '+results.length;
-let d=parse(await get(url)),item={title:title(d,name),page_url:url,episodes:[],dood:[]};addDood(d,url,item.dood);
-let eps=new Map();d.querySelectorAll('a[href]').forEach(a=>{let h=abs(a.getAttribute('href'),url),t=txt(a);if(h&&same(h)&&h!==url&&/الحلقة|episode|ep\.?|S\d{1,2}E\d{1,3}/i.test(t+' '+h))eps.set(h,t||'حلقة')});
-for(let w of watches(d,url)){let wd=parse(await get(w));addDood(wd,w,item.dood);await wait(50)}
-for(let [eu,et] of eps){if(stop)break;let ed=parse(await get(eu)),ep={title:title(ed,et),page_url:eu,dood:[]};addDood(ed,eu,ep.dood);for(let w of watches(ed,eu)){let wd=parse(await get(w));addDood(wd,w,ep.dood);await wait(50)}if(ep.dood.length)item.episodes.push(ep)}
-if(item.dood.length||item.episodes.length)results.push(item);await wait(80)
+ const pages=[location.href],seen=new Set(),works=new Map(),series=[];
+ while(pages.length&&seen.size<250&&!stopped){let u=pages.shift();if(seen.has(u))continue;seen.add(u);status.textContent='صفحات التصنيف: '+seen.size+' | الأعمال المكتشفة: '+works.size;let raw=await get(u),d=parse(raw);categoryLinks(d,u).forEach(v=>{if(!seen.has(v)&&!pages.includes(v))pages.push(v)});workLinks(d,u).forEach((v,k)=>works.set(k,v));await sleep(90)}
+ const entries=[...works.entries()];
+ for(let i=0;i<entries.length&&!stopped;i++){
+  const [url,label]=entries[i];status.textContent='فحص الأعمال: '+(i+1)+'/'+entries.length+' | روابط Dood: '+series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
+  const raw=await get(url),d=parse(raw),info=metadata(d,url),item={title:info.title||label,page_url:url,story:info.story||'',poster:abs(info.poster,url),dood:doodLinks(d,url,raw),episodes:[]};
+  const ws=watchLinks(d,url);for(const w of ws){if(stopped)break;const wr=await get(w);item.dood.push(...doodLinks(parse(wr),w,wr));await sleep(60)}
+  item.dood=unique(item.dood);
+  const eps=episodeLinks(d,url);
+  for(const [epUrl,epLabel] of eps){if(stopped)break;const eraw=await get(epUrl),ed=parse(eraw),ei=metadata(ed,epUrl),ep={title:ei.title||epLabel,season_number:seasonNo(epLabel+' '+epUrl),episode_number:episodeNo(epLabel+' '+epUrl),page_url:epUrl,dood:doodLinks(ed,epUrl,eraw),watch_urls:[]};
+   ep.watch_urls=watchLinks(ed,epUrl);for(const w of ep.watch_urls){if(stopped)break;const wr=await get(w);ep.dood.push(...doodLinks(parse(wr),w,wr));await sleep(60)}ep.dood=unique(ep.dood);if(ep.dood.length||ep.watch_urls.length)item.episodes.push(ep);
+  }
+  item.episodes.sort((a,b)=>(a.season_number-b.season_number)||((a.episode_number??9999)-(b.episode_number??9999)));
+  if(item.dood.length||item.episodes.length)series.push(item);await sleep(90)
+ }
+ const total=series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
+ const data={source:ROOT,category:'كوريا الجنوبية',provider:'Dood / d0o0d only',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download='Korean-Series-Dood-Recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),30000);
+ status.textContent='انتهى الفحص: صفحات '+seen.size+' | أعمال '+entries.length+' | أعمال بها روابط Dood '+series.length+' | مجموع الروابط '+total+'.';panel.querySelector('#dr-stop').textContent='إغلاق';panel.querySelector('#dr-stop').onclick=()=>panel.remove();
 }
-let data={category:'Korean Series',provider:'Dood only',created:new Date().toISOString(),category_pages:seen.size,works_scanned:list.length,results_count:results.length,series:results};
-let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Korean-Series-DOOD-Only.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
-st.textContent='انتهى. صفحات التصنيف: '+seen.size+' | المسلسلات: '+list.length+' | نتائج Dood: '+results.length+' | تم تنزيل الملف.';
-panel.querySelector('#dx').textContent='إغلاق';panel.querySelector('#dx').onclick=()=>panel.remove()
-}
-run().catch(e=>st.textContent='خطأ: '+e.message)
+run().catch(e=>{status.textContent='خطأ: '+e.message});
 })();
