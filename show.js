@@ -3,7 +3,7 @@ const params=new URLSearchParams(location.search),id=params.get('id'),$=s=>docum
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=v=>Array.isArray(v)?v.map(x=>typeof x==='object'?(x.name||x.title||''):x).map(x=>String(x).trim()).filter(Boolean):String(v??'').split(/[,،|]/).map(x=>x.trim()).filter(Boolean);
 const pick=(o,...keys)=>{for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];return ''};
-const posterOf=s=>{const v=pick(s,'poster_url','poster','cover_url','poster_key');return /^https?:\/\//i.test(String(v))?v:''};
+const posterOf=s=>{const key=s?.poster_key;if(/^https?:\/\//i.test(String(key||'')))return key;const v=pick(s,'poster_url','poster','cover_url');return /^https?:\/\//i.test(String(v))?v:''};
 const icon=name=>'<i class="fa fa-'+name+'" aria-hidden="true"></i>';
 function tax(label,value,ico='folder',extra=''){if(!value)return '';return '<li class="'+extra+'">'+icon(ico)+'<span>'+label+' :</span> '+value+'</li>'}
 function seasonNum(e){return Number(pick(e,'season_number','season','season_no'))||1}
