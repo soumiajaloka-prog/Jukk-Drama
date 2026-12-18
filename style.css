@@ -4,3 +4,41 @@
 .watch-title{font-size:19px;margin:4px 0 16px;font-weight:700}.watch--area{display:flex;gap:18px;align-items:stretch;margin-bottom:38px}.player-column{flex:1;min-width:0}.player--iframe{background:#000;aspect-ratio:16/9;width:100%;display:grid;place-items:center;border:1px solid #242a32}.player--iframe iframe{width:100%;height:100%;border:0;display:block}.player-empty{color:#aab1bb;text-align:center;padding:35px;font-size:13px}.watch-sidebar{width:250px;flex:0 0 250px;background:#12171e;border:1px solid #252c35;border-radius:4px;overflow:hidden}.side-heading{padding:12px 14px;background:#1a2028;border-bottom:1px solid #2a313b;font-size:14px;font-weight:700}.servers-list{padding:10px}.server{width:100%;text-align:right;background:#202832;color:#eee;border:1px solid #333d49;border-radius:3px;padding:10px;font:inherit;font-size:12px}.server span{float:left;color:#61c98b;font-size:11px}.server.unavailable{color:#9ba3ae}.episodes-heading{border-top:1px solid #2a313b}.seasons--toggler{display:flex;justify-content:space-between;padding:11px 13px;background:#202832;color:#eee;font-size:12px;cursor:pointer}.episodes--list--side{max-height:430px;overflow:auto}.episodes--list--side.collapsed{display:none}.side-episode{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #ffffff0a;color:#c7cdd5;font-size:12px}.side-episode>span{display:grid;place-items:center;width:25px;height:25px;background:#242c36;border-radius:3px;color:#aeb6c1}.side-episode b{font-weight:400}.side-episode i{margin-right:auto;font-size:10px;color:#ff5961;font-style:normal}.side-episode:hover,.side-episode.active{background:#ff434c18;color:#fff;border-right:2px solid #ff434c}.side-episode.active>span{background:#ff434c;color:white}.watch-navigation{display:flex;justify-content:space-between;gap:9px;margin:12px 0}.watch-navigation a{background:#202832;border:1px solid #303945;border-radius:3px;padding:10px 13px;font-size:12px;color:#dce0e5}.watch-navigation a:hover{border-color:#ff434c}.watch-navigation a.disabled{opacity:.35;pointer-events:none}
 @media(max-width:800px){.MainSingle .left{width:220px;flex-basis:220px}.watch-sidebar{width:220px;flex-basis:220px}.ep-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.MainSingle{display:flex;flex-direction:column;gap:15px}.MainSingle .left{width:100%;flex-basis:auto;display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:end}.single-poster{width:116px;grid-row:span 2}.single-watch-btn{display:none}.MainSingle .right{width:100%}.post-title{font-size:19px;margin-bottom:5px}.story{padding:10px 12px;margin:10px 0}.story p{font-size:12px;line-height:1.95}.tax-row{width:100%;font-size:12px}.single-actions a{flex:1;padding:10px 12px;font-size:12px}.ep-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ep-link{padding:9px 8px;font-size:11px}.watch--area{flex-direction:column;gap:12px}.watch-sidebar{width:100%;flex-basis:auto}.player--iframe{aspect-ratio:16/9}.watch-title{font-size:17px}.episodes--list--side{max-height:330px}.watch-navigation a{padding:9px 8px;font-size:11px}.crumb{font-size:11px}}
+
+
+/* TopCinema mobile detail-page structure */
+.tc-single-page{padding-bottom:20px}
+.tc-single-hero{display:flex;justify-content:center;margin:0 auto 22px}
+.tc-single-poster{width:min(100%,520px);aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#171c23}
+.tc-single-poster img{display:block;width:100%;height:100%;object-fit:cover}
+.tc-single-title{text-align:center;font-size:27px;line-height:1.55;font-weight:900;margin:18px 0 20px;color:#f5f5f5}
+.tc-single-crumb{margin:0 0 30px;text-align:center;font-size:13px}
+.tc-section-heading{position:relative;display:flex;align-items:center;justify-content:flex-start;margin:26px 0 22px;padding:0 0 13px;font-size:25px;font-weight:900;color:#f4f4f4}
+.tc-section-heading:before{content:'❞';color:#ff434c;font-family:Arial,sans-serif;font-size:45px;line-height:1;margin-left:10px}
+.tc-section-heading:after{content:'';position:absolute;right:0;bottom:0;width:95px;height:5px;border-radius:5px;background:linear-gradient(90deg,#ff434c 0 60%,transparent 60% 72%,#ff434c 72% 82%,transparent 82% 90%,#ff434c 90%)}
+.tc-story-box{background:#ffffff0d;border-radius:12px;padding:20px 22px;margin:0 0 36px}
+.tc-story-box p{margin:0;color:#c9cbd0;font-size:17px;line-height:1.95;font-weight:600;white-space:pre-line}
+.tc-details{margin:0 0 25px}
+.tc-detail-row{display:flex;align-items:center;gap:8px;min-height:57px;padding:11px 5px;border-bottom:1px solid #ffffff16;font-size:17px;line-height:1.8}
+.tc-detail-row strong{color:#ff434c;font-weight:800;white-space:nowrap}
+.tc-detail-row>span{color:#d4d6da;font-weight:600}
+.tc-genre-list{display:inline-flex;flex-wrap:wrap;gap:7px}
+.tc-genre-list a{display:inline-block;color:#e2b32f;border:1px solid #8e7627;border-radius:4px;padding:3px 12px;font-size:15px}
+.tc-single-actions{display:flex;gap:16px;margin:34px 0 48px}
+.tc-single-actions a{flex:1;min-height:82px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:8px;font-size:18px;font-weight:700}
+.tc-watch-btn{background:linear-gradient(110deg,#1685df,#0755a8);color:#fff}
+.tc-episodes-btn{background:#ff434c20;border:1px solid #a62e36;color:#ff737a}
+@media(max-width:600px){
+ .tc-single-page{padding-top:0}
+ .tc-single-hero{margin:0 -12px 20px}
+ .tc-single-poster{width:100%;aspect-ratio:16/9;border-radius:0 0 10px 10px}
+ .tc-single-title{font-size:23px;margin:18px 0 16px}
+ .tc-single-crumb{font-size:12px;margin-bottom:26px}
+ .tc-section-heading{font-size:23px;margin:24px 0 20px;padding-bottom:12px}
+ .tc-story-box{padding:16px 17px;margin-bottom:30px}
+ .tc-story-box p{font-size:15px;line-height:1.9}
+ .tc-detail-row{font-size:15px;min-height:54px;padding:9px 3px}
+ .tc-genre-list a{font-size:14px;padding:2px 10px}
+ .tc-single-actions{gap:10px;margin:28px 0 40px}
+ .tc-single-actions a{min-height:64px;font-size:15px}
+}
