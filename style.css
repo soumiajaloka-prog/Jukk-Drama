@@ -48,3 +48,5 @@ ul.Posts--List{display:flex;flex-wrap:wrap;list-style:none;margin:0 -5px;padding
 @media(max-width:450px){.SearchPopForm{flex-wrap:wrap}.SearchPopForm form.Header--Search-Form{flex:0 0 100%}.SearchPopForm button{height:38px;margin-right:auto}.Posts--List.SixInRow>div,.Small--Box{flex:0 0 50%;width:50%}.Slides--Item{flex-basis:165px}.Left--Anchors a{font-size:10px}.Two--Items .Title--Box .Right h3{font-size:13px}}
 
 .Small--Box>a .Poster--Fallback,.Block--Item .Poster--Block .Poster--Fallback{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#ff434c;background:linear-gradient(145deg,#222b36,#101319);font-size:30px}
+
+.tc-original-single .RightTaxContent>li:nth-child(2) a{color:#e2b32f;border:1px solid #e2b32f;border-radius:4px;padding:1px 7px;margin:2px 3px}.tc-original-single .RightTaxContent>li:nth-child(2) a:hover{background:#e2b32f;color:#151515}
