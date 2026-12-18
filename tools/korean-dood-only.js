@@ -43,7 +43,7 @@ async function run(){
   if(item.dood.length||item.episodes.length)series.push(item);await sleep(90)
  }
  const total=series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
- const data={source:ROOT,category:'كوريا الجنوبية',provider:'Dood / d0o0d only',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
+ const data={source:ROOT,category:'كوريا الجنوبية',provider:'d0o0d.com',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download='Korean-Series-Dood-Recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),30000);
  status.textContent='انتهى الفحص: صفحات '+seen.size+' | أعمال '+entries.length+' | أعمال بها روابط Dood '+series.length+' | مجموع الروابط '+total+'.';panel.querySelector('#dr-stop').textContent='إغلاق';panel.querySelector('#dr-stop').onclick=()=>panel.remove();
 }
