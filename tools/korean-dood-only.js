@@ -4,7 +4,7 @@ const ROOT=location.origin,CAT='/nation/كوريا-الجنوبية/';
 if(!decodeURIComponent(location.pathname).startsWith(CAT)){alert('افتح تصنيف كوريا الجنوبية أولاً ثم شغّل الأداة.');return}
 if(document.getElementById('dood-recovery-panel')){alert('الأداة تعمل بالفعل.');return}
 const sleep=n=>new Promise(r=>setTimeout(r,n)),abs=(u,b)=>{try{return new URL(u,b).href}catch{return''}},internal=u=>{try{return new URL(u).origin===ROOT}catch{return false}};
-const isDood=u=>{try{const h=new URL(u).hostname.toLowerCase().replace(/^www\./,'');return h==='d0o0d.com'}catch{return false}};
+const isDood=u=>{try{const h=new URL(u).hostname.toLowerCase().replace(/^www\./,'');return h==='lulustream.com'||h.endsWith('.lulustream.com')}catch{return false}};
 const panel=document.createElement('div');panel.id='dood-recovery-panel';panel.style='position:fixed;z-index:2147483647;top:10px;left:3%;width:94%;max-height:78vh;overflow:auto;background:#111827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 5px 30px #0009';
 panel.innerHTML='<b style="color:#16d9c0">DOOD ONLY — KOREAN SERIES RECOVERY</b><p id="dr-status">بدء الفحص...</p><button id="dr-stop" style="padding:8px 14px">إيقاف وحفظ النتائج</button>';document.body.appendChild(panel);
 const status=panel.querySelector('#dr-status');let stopped=false;panel.querySelector('#dr-stop').onclick=()=>{stopped=true;status.textContent='جارٍ إيقاف الفحص وحفظ ما جُمع...'};
@@ -14,7 +14,7 @@ const doodLinks=(d,page,raw='')=>{
  d.querySelectorAll('iframe,embed,video,source,a[href]').forEach(e=>['src','data-src','data-lazy-src','data-url','data-embed','href','data-link','data-iframe'].forEach(k=>save(e.getAttribute(k))));
  d.querySelectorAll('[data-server],[data-video],[data-embed-url]').forEach(e=>['data-server','data-video','data-embed-url'].forEach(k=>save(e.getAttribute(k))));
  const source=(raw||d.documentElement?.innerHTML||'').replace(/\\u0026/g,'&').replace(/\\\//g,'/');
- const re=/(?:https?:)?(?:\/\/)?(?:www\.)?d0o0d\.com(?:\/[^\s"'<>\\]*)?/ig;
+ const re=/(?:https?:)?(?:\/\/)?(?:[a-z0-9-]+\.)*lulustream\.com(?:\/[^\s"'<>\\]*)?/ig;
  for(const m of source.matchAll(re))save(m[0]);
  return [...out];
 };
@@ -43,7 +43,7 @@ async function run(){
   if(item.dood.length||item.episodes.length)series.push(item);await sleep(90)
  }
  const total=series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
- const data={source:ROOT,category:'كوريا الجنوبية',provider:'d0o0d.com',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
+ const data={source:ROOT,category:'كوريا الجنوبية',provider:'lulustream.com',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download='Korean-Series-Dood-Recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),30000);
  status.textContent='انتهى الفحص: صفحات '+seen.size+' | أعمال '+entries.length+' | أعمال بها روابط Dood '+series.length+' | مجموع الروابط '+total+'.';panel.querySelector('#dr-stop').textContent='إغلاق';panel.querySelector('#dr-stop').onclick=()=>panel.remove();
 }
