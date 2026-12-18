@@ -14,7 +14,7 @@ const doodLinks=(d,page,raw='')=>{
  d.querySelectorAll('iframe,embed,video,source,a[href]').forEach(e=>['src','data-src','data-lazy-src','data-url','data-embed','href','data-link','data-iframe'].forEach(k=>save(e.getAttribute(k))));
  d.querySelectorAll('[data-server],[data-video],[data-embed-url]').forEach(e=>['data-server','data-video','data-embed-url'].forEach(k=>save(e.getAttribute(k))));
  const source=(raw||d.documentElement?.innerHTML||'').replace(/\\u0026/g,'&').replace(/\\\//g,'/');
- const re=/(?:https?:)?(?:\\\/\\\/|\/\/)?(?:[a-z0-9-]+\\.)*(?:d0o0d\\.com|dood(?:stream)?\\.[a-z0-9.-]+|d000d\\.[a-z0-9.-]+)\/[^\s"'<>\\]+/ig;
+ const re=/(?:https?:)?(?:\/\/)?(?:[a-z0-9-]+\.)*(?:d0o0d\.com|dood(?:stream)?\.[a-z0-9.-]+|d000d\.[a-z0-9.-]+)\/[^\s"'<>\\]+/ig;
  for(const m of source.matchAll(re))save(m[0]);
  return [...out];
 };
