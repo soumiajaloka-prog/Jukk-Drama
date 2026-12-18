@@ -6,7 +6,7 @@ if(document.getElementById('dood-recovery-panel')){alert('الأداة تعمل 
 const sleep=n=>new Promise(r=>setTimeout(r,n)),abs=(u,b)=>{try{return new URL(u,b).href}catch{return''}},internal=u=>{try{return new URL(u).origin===ROOT}catch{return false}};
 const isDood=u=>{try{const h=new URL(u).hostname.toLowerCase().replace(/^www\./,'');return h==='lulustream.com'||h.endsWith('.lulustream.com')}catch{return false}};
 const panel=document.createElement('div');panel.id='dood-recovery-panel';panel.style='position:fixed;z-index:2147483647;top:10px;left:3%;width:94%;max-height:78vh;overflow:auto;background:#111827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 5px 30px #0009';
-panel.innerHTML='<b style="color:#16d9c0">DOOD ONLY — KOREAN SERIES RECOVERY</b><p id="dr-status">بدء الفحص...</p><button id="dr-stop" style="padding:8px 14px">إيقاف وحفظ النتائج</button>';document.body.appendChild(panel);
+panel.innerHTML='<b style="color:#16d9c0">LULUSTREAM ONLY — KOREAN SERIES RECOVERY</b><p id="dr-status">بدء الفحص...</p><button id="dr-stop" style="padding:8px 14px">إيقاف وحفظ النتائج</button>';document.body.appendChild(panel);
 const status=panel.querySelector('#dr-status');let stopped=false;panel.querySelector('#dr-stop').onclick=()=>{stopped=true;status.textContent='جارٍ إيقاف الفحص وحفظ ما جُمع...'};
 const get=async u=>{try{const r=await fetch(u,{credentials:'same-origin'});return r.ok?await r.text():''}catch{return''}},parse=s=>new DOMParser().parseFromString(s,'text/html'),txt=e=>(e?.textContent||'').replace(/\s+/g,' ').trim(),unique=a=>[...new Set(a.filter(Boolean))];
 const doodLinks=(d,page,raw='')=>{
@@ -31,7 +31,7 @@ async function run(){
  while(pages.length&&seen.size<250&&!stopped){let u=pages.shift();if(seen.has(u))continue;seen.add(u);status.textContent='صفحات التصنيف: '+seen.size+' | الأعمال المكتشفة: '+works.size;let raw=await get(u),d=parse(raw);categoryLinks(d,u).forEach(v=>{if(!seen.has(v)&&!pages.includes(v))pages.push(v)});workLinks(d,u).forEach((v,k)=>works.set(k,v));await sleep(90)}
  const entries=[...works.entries()];
  for(let i=0;i<entries.length&&!stopped;i++){
-  const [url,label]=entries[i];status.textContent='فحص الأعمال: '+(i+1)+'/'+entries.length+' | روابط Dood: '+series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
+  const [url,label]=entries[i];status.textContent='فحص الأعمال: '+(i+1)+'/'+entries.length+' | روابط LuluStream: '+series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
   const raw=await get(url),d=parse(raw),info=metadata(d,url),item={title:info.title||label,page_url:url,story:info.story||'',poster:abs(info.poster,url),dood:doodLinks(d,url,raw),episodes:[]};
   const ws=watchLinks(d,url);for(const w of ws){if(stopped)break;const wr=await get(w);item.dood.push(...doodLinks(parse(wr),w,wr));await sleep(60)}
   item.dood=unique(item.dood);
@@ -43,9 +43,9 @@ async function run(){
   if(item.dood.length||item.episodes.length)series.push(item);await sleep(90)
  }
  const total=series.reduce((n,x)=>n+x.dood.length+x.episodes.reduce((z,e)=>z+e.dood.length,0),0);
- const data={source:ROOT,category:'كوريا الجنوبية',provider:'lulustream.com',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_dood:series.length,total_dood_links:total,series};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download='Korean-Series-Dood-Recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),30000);
- status.textContent='انتهى الفحص: صفحات '+seen.size+' | أعمال '+entries.length+' | أعمال بها روابط Dood '+series.length+' | مجموع الروابط '+total+'.';panel.querySelector('#dr-stop').textContent='إغلاق';panel.querySelector('#dr-stop').onclick=()=>panel.remove();
+ const data={source:ROOT,category:'كوريا الجنوبية',provider:'lulustream.com',created_at:new Date().toISOString(),category_pages_scanned:seen.size,works_discovered:entries.length,works_with_lulustream:series.length,total_lulustream_links:total,series};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download='Korean-Series-LuluStream-Recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),30000);
+ status.textContent='انتهى الفحص: صفحات '+seen.size+' | أعمال '+entries.length+' | أعمال بها روابط LuluStream '+series.length+' | مجموع الروابط '+total+'.';panel.querySelector('#dr-stop').textContent='إغلاق';panel.querySelector('#dr-stop').onclick=()=>panel.remove();
 }
 run().catch(e=>{status.textContent='خطأ: '+e.message});
 })();
