@@ -90,13 +90,13 @@ async function probe(url,frame){
   const buttons=[...doc.querySelectorAll('.watch--servers--list .server--item')];
   const lulu=buttons.find(el=>/lulu\s*stream/i.test(clean(el.textContent)));
   if(!lulu)throw Error('قائمة السيرفرات لا تحتوي LuluStream');
-  const player=doc.querySelector('.player--iframe iframe');
-  if(!player)throw Error('لم يظهر إطار المشغل');
+  if(!doc.querySelector('.player--iframe iframe'))throw Error('لم يظهر إطار المشغل');
   lulu.click();
   let final='';
   for(let i=0;i<50&&!state.stop;i++){
    await sleep(160);
-   const src=player.getAttribute('src')||player.src||'';
+   const current=doc.querySelector('.player--iframe iframe');
+   const src=current&&(current.getAttribute('src')||current.src)||'';
    if(isLulu(src)){final=abs(src,url);break;}
   }
   if(!final)throw Error('تم الضغط على LuluStream لكن لم يتحول المشغل إلى رابط Lulu خلال 8 ثوانٍ');
