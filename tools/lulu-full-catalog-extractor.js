@@ -80,7 +80,13 @@ function createFrame(){
  const f=document.createElement('iframe');f.style='position:fixed;left:2px;bottom:2px;width:3px;height:3px;opacity:.01;pointer-events:none;border:0;z-index:2147483646';document.body.appendChild(f);return f;
 }
 async function waitLoad(frame,url){
- return new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;frame.onload=null;resolve()};frame.onload=()=>setTimeout(finish,350);frame.src=url;setTimeout(finish,11000)});
+ frame.src=url;
+ for(let i=0;i<100&&!state.stop;i++){
+  try{const d=frame.contentDocument;if(d&&d.readyState!=='loading'&&d.querySelector('.watch--servers--list'))return;}
+  catch(e){}
+  await sleep(100);
+ }
+ throw Error('لم تكتمل صفحة الحلقة أو لم تظهر قائمة السيرفرات خلال 10 ثوانٍ');
 }
 async function probe(url,frame){
  const result={episode_url:url,series:'',season:'',episode_number:'',episode_title:'',lulu_url:'',status:'not_found',reason:''};
@@ -116,7 +122,6 @@ async function processWatches(urls){
     const url=urls[i];if(state.seenWatch.has(url))continue;state.seenWatch.add(url);
     const r=await probe(url,frame);state.results.push(r);state.watchPages++;
     if(r.status==='success')state.success++;else state.failed++;
-    if(state.results.length%15===0)save();
     status.textContent='اختبار الحلقات: '+state.watchPages+' / '+urls.length+' — روابط Lulu الناجحة: '+state.success;
     detail.textContent='الحلقة الحالية: '+r.episode_title+' | '+r.reason;
     log.textContent='صفحات التصنيف: '+state.categoryPages+'\nصفحات المسلسلات/المواسم: '+state.seriesPages+'\nالحلقات المكتشفة: '+urls.length+'\nتم اختبارها: '+state.watchPages+'\nروابط Lulu المستخرجة: '+state.success+'\nلم تنجح: '+state.failed;
