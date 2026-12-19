@@ -9,6 +9,7 @@ const isSame=u=>{try{return new URL(u).origin===ORIGIN}catch{return false}};
 const isLulu=u=>{try{return /(^|\.)((lulustream\.com)|(luplaylu\.com))$/i.test(new URL(u).hostname)}catch{return false}};
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const state={stop:false,categoryPages:0,seriesPages:0,watchPages:0,success:0,failed:0,results:[],seenCategory:new Set(),seenSeries:new Set(),seenWatch:new Set()};
+const categoryWatches=new Set();
 const panel=document.createElement('section');panel.id='lulu-full-panel';panel.style='position:fixed;z-index:2147483647;inset:8px 2%;max-height:92vh;overflow:auto;background:#101827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 8px 40px #000b';
 panel.innerHTML='<b style="color:#16d9c0;font-size:18px">LuluStream — استخراج كامل التصنيف</b><p id="lf-status">جاهز للبدء</p><p id="lf-detail" style="color:#cbd5e1"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="lf-start">ابدأ استخراج جميع الحلقات</button><button id="lf-save">تنزيل النتائج الحالية JSON</button><button id="lf-stop">إيقاف آمن</button><button id="lf-close">إغلاق اللوحة</button></div><pre id="lf-log" style="white-space:pre-wrap;color:#9ca3af"></pre>';
 document.body.appendChild(panel);
@@ -51,6 +52,7 @@ async function crawl(seed,kind){
     if(kind==='category'){
      state.categoryPages++;
      categoryLinks(d,url).forEach(v=>{if(!seen.has(v)&&!queue.includes(v))queue.push(v)});
+     watchLinks(d,url).forEach(v=>categoryWatches.add(v));
      seriesLinks(d,url).forEach(v=>all.add(v));
     }else{
      state.seriesPages++;
@@ -127,8 +129,11 @@ async function run(){
  status.textContent='المرحلة 1/3: جمع كل صفحات تصنيف كوريا الجنوبية...';
  const categorySeeds=await crawl(location.href,'category');
  if(state.stop)throw Error('أوقف المستخدم العملية أثناء فحص التصنيف');
- status.textContent='المرحلة 2/3: فحص '+categorySeeds.length+' صفحة مسلسل/موسم لاستخراج روابط الحلقات...';
- const watches=await crawlManySeries(categorySeeds);
+ let watches=[...categoryWatches];
+ if(!watches.length){
+  status.textContent='لم تظهر روابط حلقات مباشرة؛ سأفحص صفحات المسلسلات والمواسم كمسار بديل...';
+  watches=await crawlManySeries(categorySeeds);
+ }
  if(state.stop)throw Error('أوقف المستخدم العملية أثناء جمع الحلقات');
  const urls=uniq(watches);
  if(!urls.length){status.textContent='لم يتم العثور على روابط حلقات. لم يتم إنشاء ملف فارغ على أنه نجاح.';state.running=false;return}
