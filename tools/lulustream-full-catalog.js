@@ -28,6 +28,7 @@ function isEpisode(a,u){return /الحلقة|حلقة|episode|episodes/i.test(cl
 function isSeason(a,u){return /الموسم|season/i.test(clean(a.textContent||a.title)+' '+u)&&same(u)}
 function episodeLinks(d,b){const out=[];d.querySelectorAll('a[href]').forEach(a=>{const u=abs(a.getAttribute('href'),b);if(u&&same(u)&&u!==b&&isEpisode(a,u))out.push(u)});return uniq(out)}
 function seasonLinks(d,b){const out=[];d.querySelectorAll('a[href]').forEach(a=>{const u=abs(a.getAttribute('href'),b);if(u&&u!==b&&isSeason(a,u)&&!/\/watch(?:\/|$)/i.test(u))out.push(u)});return uniq(out)}
+function seriesLink(d,b,name){let found='';d.querySelectorAll('a[href]').forEach(a=>{if(found)return;const u=abs(a.getAttribute('href'),b),t=clean(a.textContent||a.title);if(!u||!same(u)||u===b||/الحلقة|حلقة|الموسم|season|episode|watch|download|تحميل/i.test(t+' '+u))return;if(name&&t.toLowerCase().includes(name.toLowerCase()))found=u});return found}
 function watchLink(d,b){const a=[...d.querySelectorAll('a[href]')].find(x=>{const u=abs(x.getAttribute('href'),b);return u&&same(u)&&(/\/watch(?:\/|$)/i.test(new URL(u).pathname)||/مشاهدة الان|صفحة المشاهدة/i.test(clean(x.textContent)))});return a?abs(a.getAttribute('href'),b):''}
 function categoryPages(d,b){const out=[];d.querySelectorAll('a[href]').forEach(a=>{const u=abs(a.getAttribute('href'),b);if(!u||!same(u))return;const p=decodeURIComponent(new URL(u).pathname);if(p.startsWith(CATEGORY)&&(/\/page\/\d+\/?$/i.test(p)||new URL(u).searchParams.has('paged')||new URL(u).searchParams.has('page')))out.push(u)});return uniq(out)}
 function titleInfo(title,url){
@@ -64,10 +65,11 @@ async function probeLulu(task,frame){
  if(stopped)return;
  let doc;try{doc=frame.contentDocument;if(!doc)throw Error('watch page not readable')}catch(e){result.status='watch_page_not_readable';return}
  const found=new Set();collectLulu(doc,task.watch_url,found);
- const targets=[...doc.querySelectorAll('button,a,[role="button"],[onclick],[data-server],[data-embed],[data-src],li,div,span')].filter(e=>{
+ let targets=[...doc.querySelectorAll('button,a,[role="button"],[onclick],[data-server],[data-embed],[data-src],li')].filter(e=>{
   const s=clean(e.innerText||e.textContent)+' '+[...e.attributes].map(a=>a.value).join(' ');
   return /lulu\s*stream|lulustream/i.test(s);
  }).slice(0,5);
+ if(!targets.length)targets=[...doc.querySelectorAll('div,span')].filter(e=>/lulu\s*stream|lulustream/i.test(clean(e.innerText||e.textContent))).slice(0,3);
  if(targets.length){
   try{targets[0].click();stats.luluClicks++;await sleep(1250);doc=frame.contentDocument;if(doc)collectLulu(doc,task.watch_url,found)}catch(e){stats.errors++}
  }
@@ -83,7 +85,7 @@ function exportData(){
  const grouped={};
  for(const r of list){
   const name=r.series||'غير معروف';
-  if(!grouped[name])grouped[name]={series:name,seasons:{}};
+  if(!grouped[name])grouped[name]={series:name,series_url:r.series_url||'',seasons:{}};
   const sk=r.season==null?'غير محدد':String(r.season);
   if(!grouped[name].seasons[sk])grouped[name].seasons[sk]={season:r.season,episodes:[]};
   grouped[name].seasons[sk].episodes.push({episode:r.episode,title:r.title,detail_url:r.detail_url,watch_url:r.watch_url,embed_url:r.embed_url,status:r.status});
@@ -113,13 +115,13 @@ async function run(){
     const i=cursor++;if(i>=detailQueue.length)return;
     const u=detailQueue[i],raw=await get(u);if(!raw)continue;
     const d=parse(raw),title=pageTitle(d),info=titleInfo(title,u);
-    const seasons=seasonLinks(d,u),eps=episodeLinks(d,u),watch=watchLink(d,u);
+    const seasons=seasonLinks(d,u),eps=episodeLinks(d,u),watch=watchLink(d,u),seriesUrl=seriesLink(d,u,info.series);
     if(seasons.length)stats.seasonPages+=seasons.length;
     seasons.forEach(addDetail);eps.forEach(addDetail);
     const path=decodeURIComponent(new URL(u).pathname);
     if(/الحلقة|episode/i.test(title+' '+path)||watch){
      stats.episodePages++;
-     const rec={series:info.series,season:info.season,episode:info.episode,title:info.title,detail_url:u,season_urls:seasons,watch_url:watch,embed_url:'',lulu_urls:[],status:watch?'queued_for_lulu':'watch_page_missing'};
+     const rec={series:info.series,series_url:seriesUrl,season:info.season,episode:info.episode,title:info.title,detail_url:u,season_urls:seasons,watch_url:watch,embed_url:'',lulu_urls:[],status:watch?'queued_for_lulu':'watch_page_missing'};
      records.set(u,rec);
      if(watch)watchQueue.push({detail_url:u,watch_url:watch});
     }
