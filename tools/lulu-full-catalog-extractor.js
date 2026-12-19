@@ -9,7 +9,7 @@ const isSame=u=>{try{return new URL(u).origin===ORIGIN}catch{return false}};
 const isLulu=u=>{try{return /(^|\.)((lulustream\.com)|(luplaylu\.com))$/i.test(new URL(u).hostname)}catch{return false}};
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const state={stop:false,categoryPages:0,seriesPages:0,watchPages:0,success:0,failed:0,results:[],seenCategory:new Set(),seenSeries:new Set(),seenWatch:new Set()};
-const categoryWatches=new Set();
+const categoryWatches=new Set(),categoryDetails=new Set();
 const panel=document.createElement('section');panel.id='lulu-full-panel';panel.style='position:fixed;z-index:2147483647;inset:8px 2%;max-height:92vh;overflow:auto;background:#101827;color:#fff;border:2px solid #16d9c0;border-radius:12px;padding:14px;font:14px Arial;box-sizing:border-box;box-shadow:0 8px 40px #000b';
 panel.innerHTML='<b style="color:#16d9c0;font-size:18px">LuluStream — استخراج كامل التصنيف</b><p id="lf-status">جاهز للبدء</p><p id="lf-detail" style="color:#cbd5e1"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="lf-start">ابدأ استخراج جميع الحلقات</button><button id="lf-save">تنزيل النتائج الحالية JSON</button><button id="lf-stop">إيقاف آمن</button><button id="lf-close">إغلاق اللوحة</button></div><pre id="lf-log" style="white-space:pre-wrap;color:#9ca3af"></pre>';
 document.body.appendChild(panel);
@@ -39,6 +39,18 @@ function seriesLinks(doc,base){
 function watchLinks(doc,base){
  return uniq(links(doc,base).filter(u=>/\/watch\/?$/i.test(new URL(u).pathname)));
 }
+function episodeDetailLinks(doc,base){
+ const out=[];
+ doc.querySelectorAll('a[href]').forEach(a=>{
+  const u=abs(a.getAttribute('href'),base),t=clean(a.textContent||a.title),p=u?decodeURIComponent(new URL(u).pathname):'';
+  if(!u||!isSame(u)||/\/watch\/?$/i.test(p)||/\/series\//i.test(p)||/\/nation\//i.test(p)||/\/category\//i.test(p))return;
+  if(/الحلقة|حلقة\s*\d|episode\s*\d|S\d{1,2}E\d{1,3}/i.test(t+' '+p))out.push(u);
+ });
+ return uniq(out);
+}
+function toWatchUrl(detailUrl){
+ const u=new URL(detailUrl);u.hash='';u.search='';u.pathname=u.pathname.replace(/\/+$/,'')+'/watch/';return u.href;
+}
 async function crawl(seed,kind){
  const queue=[seed],seen=kind==='category'?state.seenCategory:state.seenSeries,all=new Set(),watch=new Set();
  const max=kind==='category'?1500:20000,workers=8;
@@ -53,6 +65,7 @@ async function crawl(seed,kind){
      state.categoryPages++;
      categoryLinks(d,url).forEach(v=>{if(!seen.has(v)&&!queue.includes(v))queue.push(v)});
      watchLinks(d,url).forEach(v=>categoryWatches.add(v));
+     episodeDetailLinks(d,url).forEach(v=>categoryDetails.add(v));
      seriesLinks(d,url).forEach(v=>all.add(v));
     }else{
      state.seriesPages++;
@@ -135,8 +148,11 @@ async function run(){
  const categorySeeds=await crawl(location.href,'category');
  if(state.stop)throw Error('أوقف المستخدم العملية أثناء فحص التصنيف');
  let watches=[...categoryWatches];
+ if(!watches.length&&categoryDetails.size){
+  watches=[...categoryDetails].map(toWatchUrl);
+ }
  if(!watches.length){
-  status.textContent='لم تظهر روابط حلقات مباشرة؛ سأفحص صفحات المسلسلات والمواسم كمسار بديل...';
+  status.textContent='لم تظهر روابط حلقات في صفحات التصنيف؛ سأفحص صفحات المسلسلات والمواسم كمسار بديل...';
   watches=await crawlManySeries(categorySeeds);
  }
  if(state.stop)throw Error('أوقف المستخدم العملية أثناء جمع الحلقات');
